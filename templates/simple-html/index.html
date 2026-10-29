@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{APP_NAME}}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--background, #111827);
+      color: var(--foreground, #f9fafb);
+      margin: 2rem;
+    }
+    canvas {
+      border: 1px solid var(--border, #374151);
+      border-radius: 8px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{APP_NAME}}</h1>
+  <canvas id="app-canvas" width="800" height="480"></canvas>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "antigravity-app-creator",
+  "description": "Extensible developer enablement plugin and application lifecycle hub with AuxPane visual intake, organizational template guardrails, and a 7-stage verified build-and-publish workflow.",
+  "suggestedPrompts": [
+    "Open the Antigravity App Creator panel",
+    "Create a new Cloud Run full-stack web app from template",
+    "Initialize an ADK multi-agent system with organizational guardrails"
+  ]
+}

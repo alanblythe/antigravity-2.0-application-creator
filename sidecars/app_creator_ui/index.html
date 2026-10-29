@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="app-creator-token" content="__APP_CREATOR_SESSION_TOKEN__">
+  <title>Antigravity App Creator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/preload.js"></script>
+</head>
+<body>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="new-app">✨ New App</button>
+    <button class="tab-btn" data-tab="learn">🎓 Learn/What's New</button>
+    <button class="tab-btn" data-tab="sessions">📋 Sessions</button>
+    <button class="tab-btn" data-tab="setup">⚙️ Setup</button>
+  </div>
+
+  <div id="build-monitor" class="monitor-card" style="display: none;"></div>
+  <div id="form-error" class="card" style="display: none;"></div>
+
+  <div class="tab-content active" id="new-app">
+    <div class="form-group">
+      <label for="archetype">Template Blueprint</label>
+      <select id="archetype"></select>
+    </div>
+    <div class="form-group">
+      <label for="app-name">Application Name</label>
+      <input type="text" id="app-name" placeholder="my-awesome-app" />
+    </div>
+    <div class="form-group">
+      <label for="target-org">Target GitHub Org / Owner (Private by Default)</label>
+      <input type="text" id="target-org" list="github-owners" placeholder="your-github-org-or-user" />
+      <datalist id="github-owners"></datalist>
+    </div>
+    <div class="form-group">
+      <label for="model-engine">Model Engine</label>
+      <select id="model-engine"></select>
+    </div>
+    <div class="form-group">
+      <label for="autonomy-tier">Execution Engine</label>
+      <select id="autonomy-tier">
+        <option value="collaborative">🤝 Collaborative (Interactive Pair Programming)</option>
+        <option value="boost">⚡ Boost (Autonomous Single-Agent Run)</option>
+        <option value="teamwork">👥 Teamwork (Multi-Agent Swarm)</option>
+      </select>
+    </div>
+    <div class="form-group options">
+      <label><input type="checkbox" id="prototype-mode"> Prototype Mode (Mock DB &amp; Local Auth)</label>
+      <label><input type="checkbox" id="gen-tests" checked> Generate Automated Tests</label>
+      <label><input type="checkbox" id="browser-agent" checked> Browser Subagent DOM Verification</label>
+      <label><input type="checkbox" id="record-demo" checked> 📹 Record Proof-of-Work Demo</label>
+      <label><input type="checkbox" id="publish-github" checked> Publish Private GitHub Repo (Stage 7)</label>
+    </div>
+    <button id="build-btn" class="primary-btn">Build It 🚀</button>
+  </div>
+
+  <div class="tab-content" id="learn">
+    <div id="catalog-content">Loading catalog...</div>
+  </div>
+
+  <div class="tab-content" id="sessions">
+    <div id="sessions-content">Loading sessions...</div>
+    <div class="pagination-row" id="sessions-pagination"></div>
+  </div>
+
+  <div class="tab-content" id="setup">
+    <div class="card" id="preflight-status">Running preflight checks...</div>
+    <div class="card">
+      <h4>Onboarding &amp; Template Sources</h4>
+      <p class="muted">Built-in starter templates work out of the box. Optionally add an organizational GitHub templates repository to expose additional guarded templates alongside the built-in catalog.</p>
+      <div class="form-group">
+        <label for="cfg-external-repo">Additional GitHub Templates Repository (Optional)</label>
+        <input type="text" id="cfg-external-repo" placeholder="your-org/platform-templates" />
+      </div>
+      <div class="form-group">
+        <label for="cfg-workspace-root">Local Workspace Root Directory</label>
+        <input type="text" id="cfg-workspace-root" placeholder="~/repos" />
+      </div>
+      <button id="save-config-btn" class="primary-btn">Save Settings &amp; Refresh Catalog</button>
+      <p id="config-saved-msg" class="muted" style="display: none; margin-top: 6px;"></p>
+    </div>
+  </div>
+
+  <script>
+    const APP_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
+    const GITHUB_OWNER_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
+    const REPO_SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,38}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
+    const SESSION_TOKEN =
+      document.querySelector('meta[name="app-creator-token"]')?.getAttribute('content') || '';
+    let currentPage = 1;
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else if (k === 'disabled') node.disabled = Boolean(v);
+        else node.setAttribute(k, v);
+      }
+      for (const child of children) {
+        if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+        else if (child) node.appendChild(child);
+      }
+      return node;
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('form-error');
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
+        return;
+      }
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+
+    async function apiRequest(urlPath, method = 'GET', payload = undefined) {
+      const headers = { 'X-App-Creator-Token': SESSION_TOKEN };
+      const opts = { method, headers };
+      if (payload !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(payload);
+      }
+      const res = await fetch(urlPath, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showError('');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    async function loadModels() {
+      const data = await apiRequest('/api/models');
+      const select = document.getElementById('model-engine');
+      select.replaceChildren();
+      (data.models || []).forEach((m) => {
+        const id = m.id || String(m);
+        const label = m.label ? `${m.label} [${m.quota}]` : String(m);
+        select.appendChild(el('option', { value: id, textContent: label }));
+      });
+    }
+
+    async function loadConfig() {
+      const cfg = await apiRequest('/api/config');
+      document.getElementById('cfg-external-repo').value = cfg.externalTemplatesRepo || '';
+      document.getElementById('cfg-workspace-root').value = cfg.workspaceRoot || '';
+      if (cfg.defaultGithubOwner && !document.getElementById('target-org').value) {
+        document.getElementById('target-org').value = cfg.defaultGithubOwner;
+      }
+    }
+
+    async function loadCatalog() {
+      const data = await apiRequest('/api/catalog');
+
+      const archetypeSelect = document.getElementById('archetype');
+      archetypeSelect.replaceChildren();
+      (data.templates || []).forEach((tpl) => {
+        const badge = tpl.source === 'built-in' ? '[BUILT-IN]' : '[ORG REPO]';
+        archetypeSelect.appendChild(
+          el('option', { value: tpl.id, textContent: `${badge} ${tpl.name}` })
+        );
+      });
+
+      const list = el(
+        'ul',
+        {},
+        (data.whats_new || []).map((item) => el('li', { textContent: String(item) }))
+      );
+      const cliDetails = el('details', {}, [
+        el('summary', { textContent: '>_ Show CLI Equivalent' }),
+        el('code', {
+          textContent: 'agy "Use antigravity-app-creator to scaffold cloud-run-full-stack"',
+        }),
+      ]);
+      const card = el('div', { className: 'card' }, [
+        el('span', {
+          className: 'badge',
+          textContent: `Catalog v${data.catalog_version || '1.1.0'}`,
+        }),
+        el('p', {
+          className: 'muted',
+          textContent: `Active External Repo: ${data.external_repo || 'None (using built-in templates)'}`,
+        }),
+        list,
+        cliDetails,
+      ]);
+
+      const container = document.getElementById('catalog-content');
+      container.replaceChildren(card);
+    }
+
+    async function runPreflight() {
+      const data = await apiRequest('/api/preflight');
+      const statusBox = document.getElementById('preflight-status');
+      statusBox.replaceChildren(
+        el('h4', { textContent: 'Environment Preflight' }),
+        el('p', {
+          textContent: `Git CLI: ${data.git ? `✅ (${data.gitVersion})` : '❌ Missing'}`,
+        }),
+        el('p', {
+          textContent: `GitHub CLI Auth: ${data.gh_auth ? '✅ Authenticated' : '⚠️ Run gh auth login'}`,
+        }),
+        el('p', {
+          className: 'muted',
+          textContent: `Detected Owners/Orgs: ${(data.owners || []).join(', ') || 'None detected'}`,
+        })
+      );
+
+      const datalist = document.getElementById('github-owners');
+      datalist.replaceChildren();
+      (data.owners || []).forEach((owner) => {
+        datalist.appendChild(el('option', { value: owner }));
+      });
+      if (data.owners?.length && !document.getElementById('target-org').value) {
+        document.getElementById('target-org').value = data.owners[0];
+      }
+    }
+
+    function syncToGitHub(appName, targetOrg) {
+      if (!APP_NAME_RE.test(appName)) return;
+      const validOrg = targetOrg && GITHUB_OWNER_RE.test(targetOrg) ? targetOrg : '';
+      const repoRef = validOrg ? `${validOrg}/${appName}` : appName;
+      const prompt = `Synchronize the current state of ${appName} to the private GitHub repository (${repoRef}): inspect git status and git diff, draft a concise contextual commit message, commit the changes, and push to origin.`;
+      if (window.sidecar?.agent) {
+        window.sidecar.agent.startConversation(prompt);
+      }
+    }
+
+    function resumeSessionChat(appName) {
+      if (!APP_NAME_RE.test(appName)) return;
+      if (window.sidecar?.agent) {
+        window.sidecar.agent.sendMessage(`Continue working on ${appName}.`);
+      }
+    }
+
+    async function deleteSession(id, appName, purgeCheckbox) {
+      const deleteLocalDir = Boolean(purgeCheckbox && purgeCheckbox.checked);
+      await apiRequest('/api/sessions', 'DELETE', { id, appName, deleteLocalDir });
+      await loadSessions(currentPage);
+    }
+
+    async function loadSessions(page = 1) {
+      currentPage = page;
+      const data = await apiRequest(`/api/sessions?page=${page}`);
+      const content = document.getElementById('sessions-content');
+      const pagination = document.getElementById('sessions-pagination');
+      content.replaceChildren();
+      pagination.replaceChildren();
+
+      if (!data.sessions || data.sessions.length === 0) {
+        content.appendChild(el('p', { className: 'muted', textContent: 'No build sessions recorded yet.' }));
+        return;
+      }
+
+      data.sessions.forEach((s) => {
+        const header = el(
+          'div',
+          { style: 'display:flex; justify-content:space-between; align-items:center;' },
+          [
+            el('strong', { textContent: s.appName }),
+            el('span', { className: 'badge', textContent: s.status || 'initialized' }),
+          ]
+        );
+        const meta = el('p', {
+          className: 'muted',
+          textContent: `Template: ${s.archetype} | Org: ${s.targetOrg || 'local-only'}`,
+        });
+
+        const purgeInput = el('input', { type: 'checkbox' });
+        const resumeBtn = el('button', { className: 'secondary-btn', textContent: 'Resume Chat' });
+        resumeBtn.addEventListener('click', () => resumeSessionChat(s.appName));
+
+        const syncBtn = el('button', { className: 'secondary-btn', textContent: 'Sync to GitHub' });
+        syncBtn.addEventListener('click', () => syncToGitHub(s.appName, s.targetOrg || ''));
+
+        const delBtn = el('button', { className: 'secondary-btn', textContent: 'Delete' });
+        delBtn.addEventListener('click', () => deleteSession(s.id, s.appName, purgeInput));
+
+        const actions = el('div', { className: 'actions-row' }, [resumeBtn, syncBtn, delBtn]);
+        const purgeLabel = el(
+          'label',
+          { className: 'muted', style: 'display:flex; align-items:center; gap:6px; margin-top:6px;' },
+          [purgeInput, 'Also delete local repository directory']
+        );
+
+        content.appendChild(el('div', { className: 'session-card' }, [header, meta, actions, purgeLabel]));
+      });
+
+      const prevBtn = el('button', {
+        className: 'secondary-btn',
+        textContent: 'Previous',
+        disabled: data.page <= 1,
+      });
+      prevBtn.addEventListener('click', () => loadSessions(data.page - 1));
+
+      const nextBtn = el('button', {
+        className: 'secondary-btn',
+        textContent: 'Next',
+        disabled: data.page >= data.totalPages,
+      });
+      nextBtn.addEventListener('click', () => loadSessions(data.page + 1));
+
+      pagination.append(
+        prevBtn,
+        el('span', { className: 'muted', textContent: `Page ${data.page} of ${data.totalPages}` }),
+        nextBtn
+      );
+    }
+
+    document.getElementById('save-config-btn').addEventListener('click', async () => {
+      showError('');
+      const msg = document.getElementById('config-saved-msg');
+      msg.style.display = 'none';
+      const rawRepo = document.getElementById('cfg-external-repo').value
+        .trim()
+        .replace(/^https?:\/\/github\.com\//i, '')
+        .replace(/\.git$/i, '')
+        .replace(/\/+$/, '');
+      if (rawRepo && !REPO_SLUG_RE.test(rawRepo)) {
+        showError('External repository must match owner/repo format.');
+        return;
+      }
+      const workspaceRoot = document.getElementById('cfg-workspace-root').value.trim();
+      try {
+        await apiRequest('/api/config', 'POST', { externalTemplatesRepo: rawRepo, workspaceRoot });
+        await loadCatalog();
+        msg.textContent = 'Settings saved and catalog refreshed.';
+        msg.style.display = 'block';
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    function renderBuildMonitor(session) {
+      const monitor = document.getElementById('build-monitor');
+      monitor.style.display = 'block';
+      const header = el(
+        'div',
+        { style: 'display:flex; justify-content:space-between; align-items:center;' },
+        [
+          el('strong', { textContent: `Live Build Monitor: ${session.appName}` }),
+          el('span', { className: 'badge', textContent: session.autonomyTier }),
+        ]
+      );
+      const stages = el('p', {
+        className: 'muted',
+        textContent: `1. Scaffold ➔ 2. Register ➔ 3. Record ➔ 4. Align (/grill-me) ➔ 5. Build ➔ 6. Verify ➔ 7. Publish (${session.targetOrg}/${session.appName})`,
+      });
+      monitor.replaceChildren(header, stages);
+    }
+
+    document.getElementById('build-btn').addEventListener('click', async () => {
+      showError('');
+      const archetype = document.getElementById('archetype').value;
+      const appName = document.getElementById('app-name').value.trim() || 'my-awesome-app';
+      const targetOrg = document.getElementById('target-org').value.trim() || 'my-org';
+      const modelEngine = document.getElementById('model-engine').value;
+      const autonomyTier = document.getElementById('autonomy-tier').value;
+
+      if (!APP_NAME_RE.test(appName)) {
+        showError('Application name must use alphanumeric, dot, underscore, or hyphen characters (no spaces or leading dashes).');
+        return;
+      }
+      if (!GITHUB_OWNER_RE.test(targetOrg)) {
+        showError('Target GitHub Org/Owner must be a valid GitHub organization or username.');
+        return;
+      }
+      const isValidTemplate =
+        APP_NAME_RE.test(archetype) ||
+        (archetype.split('/').length === 3 &&
+          REPO_SLUG_RE.test(archetype.split('/').slice(0, 2).join('/')) &&
+          APP_NAME_RE.test(archetype.split('/')[2]));
+      if (!isValidTemplate) {
+        showError('Invalid template blueprint selection.');
+        return;
+      }
+
+      const options = {
+        prototypeMode: document.getElementById('prototype-mode').checked,
+        genTests: document.getElementById('gen-tests').checked,
+        browserAgent: document.getElementById('browser-agent').checked,
+        recordDemo: document.getElementById('record-demo').checked,
+        publishGithub: document.getElementById('publish-github').checked,
+      };
+
+      const sessionData = {
+        appName,
+        archetype,
+        targetOrg,
+        modelEngine,
+        autonomyTier,
+        status: 'aligning',
+        options,
+      };
+
+      let saved;
+      try {
+        saved = await apiRequest('/api/sessions', 'POST', sessionData);
+      } catch (err) {
+        showError(err.message);
+        return;
+      }
+
+      const sessionId = saved?.session?.id || '';
+      renderBuildMonitor(sessionData);
+
+      const prompt = [
+        `Use the antigravity-app-creator workflow skill to create "${appName}" (Session ID: "${sessionId}") from template "${archetype}".`,
+        `Execution Engine: ${autonomyTier} (Model: ${modelEngine}).`,
+        `Target GitHub Org/Owner: ${targetOrg} (private repository: ${options.publishGithub}).`,
+        `Options: ${JSON.stringify(options)}.`,
+        `Read the template's INSTRUCTIONS.md first to drive the Stage 4 /grill-me alignment decisions and enforce organizational guardrails in Stage 5.`,
+      ].join(' ');
+
+      if (window.sidecar?.agent) {
+        window.sidecar.agent.startConversation(prompt);
+      }
+      await loadSessions(1);
+    });
+
+    Promise.all([loadConfig(), loadModels(), loadCatalog(), loadSessions(1), runPreflight()]).catch((err) => {
+      showError(err.message);
+    });
+  </script>
+</body>
+</html>
