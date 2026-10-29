@@ -1,0 +1,23 @@
+[
+  {
+    "id": "seed-01",
+    "title": "Verify /healthz and /api/v1/status envelopes",
+    "category": "platform",
+    "completed": true,
+    "created_at": "2026-01-01T00:00:00Z"
+  },
+  {
+    "id": "seed-02",
+    "title": "Align data model and IAM requirements via /grill-me",
+    "category": "architecture",
+    "completed": false,
+    "created_at": "2026-01-01T00:01:00Z"
+  },
+  {
+    "id": "seed-03",
+    "title": "Swap Prototype Mode repository adapter for Cloud SQL or Spanner",
+    "category": "production",
+    "completed": false,
+    "created_at": "2026-01-01T00:02:00Z"
+  }
+]

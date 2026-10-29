@@ -1,0 +1,10 @@
+{
+  "id": "adk-multi-agent",
+  "name": "ADK Multi-Agent System",
+  "description": "Google ADK coordinator + specialized sub-agents scaffolded via agents-cli (with offline fallback), Agent Runtime Dockerfile, and eval suite.",
+  "hasWebUi": false,
+  "defaultPort": 8080,
+  "defaultRuntime": "python3.12",
+  "scaffoldCli": "agents-cli",
+  "verificationMode": "adk"
+}

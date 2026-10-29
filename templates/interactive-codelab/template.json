@@ -1,0 +1,9 @@
+{
+  "id": "interactive-codelab",
+  "name": "Interactive TDD Codelab & Socratic Tutor",
+  "description": "claat-compatible step-by-step codelab paired with an intentional failing pytest exercise and anti-spoiler tutor guardrails.",
+  "hasWebUi": false,
+  "defaultPort": 8080,
+  "defaultRuntime": "python3.11",
+  "verificationMode": "codelab"
+}

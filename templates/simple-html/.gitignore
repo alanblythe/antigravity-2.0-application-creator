@@ -1,0 +1,17 @@
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+# Environment files & local artifacts
+.antigravity-app-creator.json
+.env
+.env.*
+!.env.example
+*.log

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{APP_NAME_LOWER}}"
+version = "0.1.0"
+description = "Multi-agent system built with Google ADK for {{APP_NAME}}"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "google-adk>=2.12.0,<3.0.0",
+  "pydantic>=2.11.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.1.1,<10.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.agents-cli]
+template = "adk_a2a"
+agent_directory = "app"
+deployment_target = "agent_runtime"

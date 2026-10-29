@@ -1,0 +1,9 @@
+{
+  "id": "cloud-run-full-stack",
+  "name": "Cloud Run Full-Stack Web App",
+  "description": "Next.js 16 + Tailwind CSS v4 frontend paired with a FastAPI Python backend, typed JSON envelopes, and multi-stage non-root Cloud Run Dockerfile.",
+  "hasWebUi": true,
+  "defaultPort": 8080,
+  "defaultRuntime": "python3.11",
+  "verificationMode": "web"
+}

@@ -1,0 +1,20 @@
+{
+  "security": [
+    "Run workloads under dedicated, least-privilege service accounts.",
+    "Store secrets in Google Cloud Secret Manager; never commit .env files or keys.",
+    "Enforce read-only application filesystems under non-root UID 1000."
+  ],
+  "reliability": [
+    "Bound single streamed agent invocations well within the ~600s Agent Runtime ceiling.",
+    "Make tool I/O non-blocking and idempotent across retries.",
+    "Configure explicit health probes and graceful degradation in Prototype Mode."
+  ],
+  "observability": [
+    "Emit structured JSON logs and OpenTelemetry traces correlated to session IDs.",
+    "Validate agent behavior via deterministic code tests (pytest) plus LLM-as-judge evalsets."
+  ],
+  "data": [
+    "Isolate persistence behind typed repository protocols for Prototype -> Production cutover.",
+    "Keep RAG vector stores and ingestion datasets colocated in the same region."
+  ]
+}

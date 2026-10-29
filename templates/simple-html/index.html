@@ -2,24 +2,185 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{APP_NAME}}</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--background, #111827);
-      color: var(--foreground, #f9fafb);
-      margin: 2rem;
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --accent: #0891b2;
+      --border: #cbd5e1;
     }
-    canvas {
-      border: 1px solid var(--border, #374151);
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --foreground: #f8fafc;
+        --card: #1e293b;
+        --primary: #60a5fa;
+        --accent: #22d3ee;
+        --border: #334155;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: var(--background);
+      border: 1px solid var(--primary);
       border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background-color: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--card);
       display: block;
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
   </style>
 </head>
 <body>
-  <h1>{{APP_NAME}}</h1>
-  <canvas id="app-canvas" width="800" height="480"></canvas>
-  <script type="module" src="./app.js"></script>
+  <main class="app-shell">
+    <header class="card header-row">
+      <div>
+        <h1>{{APP_NAME}}</h1>
+        <p id="app-subtitle" style="margin: 0.25rem 0 0 0; font-size: 0.9rem;">
+          Adaptive HiDPI HTML5 Canvas workspace with Prototype Mode local state persistence.
+        </p>
+      </div>
+      <span class="badge" id="storage-mode-badge">Prototype Mode: Ready</span>
+    </header>
+
+    <section class="card controls" aria-label="Canvas Controls">
+      <label for="node-count">
+        Nodes:
+        <input id="node-count" type="range" min="3" max="24" value="8">
+        <span id="node-count-value">8</span>
+      </label>
+
+      <label for="orbit-radius">
+        Orbit Radius:
+        <input id="orbit-radius" type="range" min="40" max="170" value="110">
+        <span id="orbit-radius-value">110</span>
+      </label>
+
+      <button id="pulse-btn" type="button">Advance Phase</button>
+      <button id="reset-btn" class="secondary" type="button">Reset State</button>
+    </section>
+
+    <section class="canvas-wrap">
+      <canvas id="app-canvas" width="800" height="420" aria-label="{{APP_NAME}} Interactive Canvas"></canvas>
+    </section>
+
+    <footer class="card status-bar">
+      <span id="canvas-metrics">Initializing HiDPI canvas...</span>
+      <span>Port default: {{PORT}}</span>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+  <script type="module">
+    if (window.AppCreatorCanvas && typeof window.AppCreatorCanvas.boot === 'function') {
+      window.AppCreatorCanvas.boot();
+    }
+  </script>
 </body>
 </html>

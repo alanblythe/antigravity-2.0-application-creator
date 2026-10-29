@@ -1,0 +1,15 @@
+# Python & pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Exported claat static output directory (optional local preview)
+{{APP_NAME_LOWER}}/
+
+# Environment files
+.antigravity-app-creator.json
+.env
+.env.*
+!.env.example

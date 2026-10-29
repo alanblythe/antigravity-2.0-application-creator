@@ -1,0 +1,9 @@
+{
+  "id": "event-cli-worker",
+  "name": "Event-Driven CLI & Background Worker",
+  "description": "Python Typer CLI + idempotent SQLite/in-memory event processor instrumented with OpenTelemetry spans.",
+  "hasWebUi": false,
+  "defaultPort": 8080,
+  "defaultRuntime": "python3.11",
+  "verificationMode": "cli"
+}

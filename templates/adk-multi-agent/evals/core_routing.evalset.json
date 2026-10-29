@@ -1,0 +1,88 @@
+{
+  "eval_set_id": "{{APP_SLUG}}_core_routing",
+  "name": "{{APP_NAME}} Core Multi-Agent Routing & Tool Trajectory Suite",
+  "description": "Validates coordinator delegation and deterministic tool trajectories across researcher and verifier sub-agents.",
+  "eval_cases": [
+    {
+      "eval_id": "security_standard_lookup",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-security-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Retrieve our security architecture standards for service-to-service workloads."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Workloads should run under dedicated least-privilege service accounts, store secrets in Secret Manager, and enforce read-only filesystems under UID 1000."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "lookup_architecture_standard",
+                "args": {
+                  "domain": "security"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "decision_record_governance",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-governance-002",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Record the architectural decision to deploy our coordinator to Agent Runtime in us-central1 with owner platform-team."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Recorded the architectural decision to deploy the coordinator to Agent Runtime in us-central1 under owner platform-team."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_decision",
+                "args": {
+                  "summary": "Deploy coordinator to Agent Runtime in us-central1",
+                  "owner": "platform-team"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ]
+    }
+  ]
+}

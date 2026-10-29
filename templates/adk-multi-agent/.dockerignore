@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+**/__pycache__
+**/.pytest_cache
+.venv
+venv
+.adk
+artifacts
+tests
+evals
+README.md
+INSTRUCTIONS.md
+AGENTS.md
+DESIGN_SPEC.md
+.DS_Store

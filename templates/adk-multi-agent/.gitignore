@@ -1,0 +1,27 @@
+# Environment, ownership metadata & secrets
+.antigravity-app-creator.json
+.env
+.env.*
+!.env.example
+
+# Python & uv
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.coverage
+coverage/
+
+# Local SQLite, ADK & agents-cli runtime state
+*.db
+*.sqlite*
+.adk/
+artifacts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
